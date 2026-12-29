@@ -74,7 +74,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "\n❌ bind-fleet-af-rbac failed: %v\n", err)
 		os.Exit(1)
 	}
-	if err := infrastructure.BindConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, "console-remediation-reader", os.Stdout); err != nil {
+	if err := infrastructure.BindConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, "console-remediation-reader", infrastructure.DemoConsoleReaderSARUser, os.Stdout); err != nil {
 		fmt.Fprintf(os.Stderr, "\n❌ bind-fleet-af-rbac failed: %v\n", err)
 		os.Exit(1)
 	}
