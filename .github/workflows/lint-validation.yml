@@ -1,0 +1,28 @@
+name: Kubernaut lint for issue 2939
+
+on:
+  push:
+    branches:
+      - ci-check/kubernaut-2939-lint10m
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 12f4e30d5f399d51c3fec222ef03d37fb27c4d75
+          repository: sharanyasharma8/kubernaut
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.12"
+          cache: true
+      - name: Run the same linter timeout as upstream CI
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6
+        with:
+          version: v2.9.0
+          args: --timeout=10m cmd/... pkg/... internal/... test/...
