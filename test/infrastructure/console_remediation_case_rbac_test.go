@@ -21,9 +21,35 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	authorizationv1 "k8s.io/api/authorization/v1"
 	rbacv1 "k8s.io/api/rbac/v1"
 	"k8s.io/apimachinery/pkg/util/yaml"
 )
+
+// UT-INFRA-2939-001 [BR-API-021]: check that the reader access review uses the right user.
+var _ = Describe("Console remediation-case reader access review", func() {
+	It("uses the identity that belongs to each group", func() {
+		cases := []struct {
+			user  string
+			group string
+		}{
+			{user: demoConsoleSARUser, group: "sre"},
+			{user: DemoConsoleReaderSARUser, group: "console-remediation-reader"},
+		}
+
+		for _, tc := range cases {
+			review := buildConsoleRemediationCaseReaderSAR(tc.user, tc.group)
+			Expect(review.Spec.User).To(Equal(tc.user))
+			Expect(review.Spec.Groups).To(ConsistOf(tc.group))
+			Expect(review.Spec.ResourceAttributes).To(Equal(&authorizationv1.ResourceAttributes{
+				Verb:     "use",
+				Group:    "kubernaut.ai",
+				Resource: "tools",
+				Name:     consoleRemediationCaseReaderCapabilities[0],
+			}))
+		}
+	})
+})
 
 // UT-INFRA-2757-001 [BR-API-021, AC-6]: the #2757 harness-owned
 // remediation-case-reader and investigative-only RBAC manifests pin the
