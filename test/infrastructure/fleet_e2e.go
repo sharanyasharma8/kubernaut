@@ -1261,7 +1261,7 @@ func bindConsoleReadQualificationRBAC(ctx context.Context, kubeconfigPath string
 	if err := BindConsoleClusterReaderRBAC(ctx, kubeconfigPath, "sre", writer); err != nil {
 		return fmt.Errorf("console cluster reader RBAC binding failed: %w", err)
 	}
-	if err := BindConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, "sre", writer); err != nil {
+	if err := BindConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, "sre", demoConsoleSARUser, writer); err != nil {
 		return fmt.Errorf("console remediation case reader RBAC binding failed: %w", err)
 	}
 	// #2757 positive journey: the console-remediation-reader persona
@@ -1274,7 +1274,7 @@ func bindConsoleReadQualificationRBAC(ctx context.Context, kubeconfigPath string
 	// The reader capabilities are harness-owned (this function renders
 	// their ClusterRole itself), so they bind safely here in the
 	// pre-operator infra phase.
-	if err := BindConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, "console-remediation-reader", writer); err != nil {
+	if err := BindConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, "console-remediation-reader", DemoConsoleReaderSARUser, writer); err != nil {
 		return fmt.Errorf("console remediation case reader (least-privilege persona) RBAC binding failed: %w", err)
 	}
 	// #2757 denied journeys: the remediation-approver persona
