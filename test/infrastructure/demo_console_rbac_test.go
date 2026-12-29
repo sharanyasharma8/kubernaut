@@ -358,6 +358,26 @@ var _ = Describe("Demo console reader-persona RBAC wiring (UT-INFRA-2934-002)", 
 		return string(data)
 	}
 
+	It("uses the matching user for each remediation-case reader group", func() {
+		fleet := readFile(filepath.Join("test", "infrastructure", "fleet_e2e.go"))
+		Expect(fleet).To(ContainSubstring(
+			`BindConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, "sre", demoConsoleSARUser, writer)`,
+		))
+		Expect(fleet).To(ContainSubstring(
+			`BindConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, "console-remediation-reader", DemoConsoleReaderSARUser, writer)`,
+		))
+
+		local := readFile(filepath.Join("test", "infrastructure", "demo_operator.go"))
+		Expect(local).To(ContainSubstring(
+			`BindConsoleRemediationCaseReaderRBAC(ctx, config.KubeconfigPath, "console-remediation-reader", DemoConsoleReaderSARUser, writer)`,
+		))
+
+		manual := readFile(filepath.Join("hack", "bind-fleet-af-rbac", "main.go"))
+		Expect(manual).To(ContainSubstring(
+			`infrastructure.BindConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, "console-remediation-reader", infrastructure.DemoConsoleReaderSARUser, os.Stdout)`,
+		))
+	})
+
 	It("the local demo lane binds the console-access login gate for the reader persona", func() {
 		Expect(consoleAccessWiringCallPattern.FindString(readFile(filepath.Join("test", "infrastructure", "demo_operator.go")))).NotTo(BeEmpty(),
 			"demo_operator.go must call BindDemoConsoleAccessRBAC (an actual call, not a comment) after operator reconciliation")
