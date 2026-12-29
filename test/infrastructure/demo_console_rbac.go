@@ -145,12 +145,12 @@ subjects:
 `, namespace, group, group)
 }
 
-// demoConsoleReaderSARUser is the demo Keycloak realm's reader persona
+// DemoConsoleReaderSARUser is the demo Keycloak realm's reader persona
 // (keycloak-realm-demo.json), a member of the console-remediation-reader
 // group only. The access-gate probe runs as this user to prove the binding
 // actually authorizes the real deny persona, not the sre persona whose
 // broader grants would mask a gate regression (Issue #2934).
-const demoConsoleReaderSARUser = "reader-user"
+const DemoConsoleReaderSARUser = "reader-user"
 
 // waitForDemoConsoleAccessRBAC polls the coarse-grained console-access SAR
 // as the reader persona's user until it allows, proving the #2934 binding
@@ -172,7 +172,7 @@ func waitForDemoConsoleAccessRBAC(ctx context.Context, kubeconfigPath, group str
 		probeCtx, probeCancel := context.WithTimeout(pollCtx, 5*time.Second)
 		result, sarErr := clientset.AuthorizationV1().SubjectAccessReviews().Create(probeCtx, &authorizationv1.SubjectAccessReview{
 			Spec: authorizationv1.SubjectAccessReviewSpec{
-				User:   demoConsoleReaderSARUser,
+				User:   DemoConsoleReaderSARUser,
 				Groups: []string{group},
 				ResourceAttributes: &authorizationv1.ResourceAttributes{
 					Verb:     "use",
@@ -190,7 +190,7 @@ func waitForDemoConsoleAccessRBAC(ctx context.Context, kubeconfigPath, group str
 			err = sarErr
 		} else {
 			err = fmt.Errorf("SubjectAccessReview denied kubernaut.ai/console for user %s in group %s: %s",
-				demoConsoleReaderSARUser, group, result.Status.Reason)
+				DemoConsoleReaderSARUser, group, result.Status.Reason)
 		}
 		if sleepErr := sleepOrDone(pollCtx); sleepErr != nil {
 			// Distinguish the terminal causes. Check the CALLER's context
