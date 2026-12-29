@@ -81,19 +81,34 @@ subjects:
 	return manifest
 }
 
+func buildConsoleRemediationCaseReaderSAR(user, group string) *authorizationv1.SubjectAccessReview {
+	return &authorizationv1.SubjectAccessReview{
+		Spec: authorizationv1.SubjectAccessReviewSpec{
+			User:   user,
+			Groups: []string{group},
+			ResourceAttributes: &authorizationv1.ResourceAttributes{
+				Verb:     "use",
+				Group:    "kubernaut.ai",
+				Resource: "tools",
+				Name:     consoleRemediationCaseReaderCapabilities[0],
+			},
+		},
+	}
+}
+
 // BindConsoleRemediationCaseReaderRBAC applies the harness-owned Console
 // remediation-case reader ClusterRole and binding, then waits until the
 // list capability SAR allows the demo user (console_cluster_rbac.go
 // pattern, #2750).
-func BindConsoleRemediationCaseReaderRBAC(ctx context.Context, kubeconfigPath, group string, writer io.Writer) error {
+func BindConsoleRemediationCaseReaderRBAC(ctx context.Context, kubeconfigPath, group, sarUser string, writer io.Writer) error {
 	_, _ = fmt.Fprintf(writer, "  🔑 Binding harness-owned Console remediation-case-reader capabilities to group %q (#2757)...\n", group)
 	if err := kubectlAuthReconcileManifest(ctx, kubeconfigPath, writer, BuildConsoleRemediationCaseReaderRBACManifest(group)); err != nil {
 		return fmt.Errorf("failed to bind Console remediation case reader RBAC: %w", err)
 	}
-	return waitForConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, group, writer)
+	return waitForConsoleRemediationCaseReaderRBAC(ctx, kubeconfigPath, group, sarUser, writer)
 }
 
-func waitForConsoleRemediationCaseReaderRBAC(ctx context.Context, kubeconfigPath, group string, writer io.Writer) error {
+func waitForConsoleRemediationCaseReaderRBAC(ctx context.Context, kubeconfigPath, group, sarUser string, writer io.Writer) error {
 	clientset, err := getKubernetesClient(kubeconfigPath)
 	if err != nil {
 		return fmt.Errorf("create Kubernetes client for Console remediation case reader RBAC verification: %w", err)
@@ -104,18 +119,11 @@ func waitForConsoleRemediationCaseReaderRBAC(ctx context.Context, kubeconfigPath
 		// wait deadline (the child context also inherits caller
 		// cancellation).
 		probeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-		result, sarErr := clientset.AuthorizationV1().SubjectAccessReviews().Create(probeCtx, &authorizationv1.SubjectAccessReview{
-			Spec: authorizationv1.SubjectAccessReviewSpec{
-				User:   demoConsoleSARUser,
-				Groups: []string{group},
-				ResourceAttributes: &authorizationv1.ResourceAttributes{
-					Verb:     "use",
-					Group:    "kubernaut.ai",
-					Resource: "tools",
-					Name:     consoleRemediationCaseReaderCapabilities[0],
-				},
-			},
-		}, metav1.CreateOptions{})
+		result, sarErr := clientset.AuthorizationV1().SubjectAccessReviews().Create(
+			probeCtx,
+			buildConsoleRemediationCaseReaderSAR(sarUser, group),
+			metav1.CreateOptions{},
+		)
 		cancel()
 		if sarErr == nil && result.Status.Allowed {
 			_, _ = fmt.Fprintf(writer, "  ✅ Console remediation-case-reader SAR verified for %s/%s\n", group, consoleRemediationCaseReaderCapabilities[0])
