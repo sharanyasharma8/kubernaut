@@ -323,7 +323,7 @@ func finalizeDemoOperatorApplication(ctx context.Context, config OperatorDeploym
 	if err := BindDemoConsoleAccessRBAC(ctx, config.KubeconfigPath, config.Namespace, "console-remediation-reader", writer); err != nil {
 		return fmt.Errorf("failed to bind demo console access RBAC for the reader persona: %w", err)
 	}
-	if err := BindConsoleRemediationCaseReaderRBAC(ctx, config.KubeconfigPath, "console-remediation-reader", writer); err != nil {
+	if err := BindConsoleRemediationCaseReaderRBAC(ctx, config.KubeconfigPath, "console-remediation-reader", DemoConsoleReaderSARUser, writer); err != nil {
 		return fmt.Errorf("failed to bind Console remediation case reader RBAC (local demo lane): %w", err)
 	}
 	return nil
